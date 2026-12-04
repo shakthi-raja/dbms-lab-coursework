@@ -1,0 +1,18 @@
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Editor configurations
+.vscode/
+.idea/
+*.swp
+
+# TeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+
+# Backups
+*.bak
+*.tmp

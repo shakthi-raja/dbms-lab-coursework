@@ -1,0 +1,146 @@
+=====================================================================================
+PromptPal_Redis_Dataset.txt  -  human-readable data dictionary for the Redis Lab
+Source of every value: Redis_Lab_Student_Copy.pdf / Redis_Lab_Teacher_Copy.pdf
+=====================================================================================
+
+WHAT "DATASET" MEANS IN THIS LAB
+  This lab does NOT use a CSV file or a table. Redis is a key-value database: every
+  piece of data is stored under a key, and the value under that key has one of five
+  data structures (String, List, Hash, Set, Sorted Set). The "dataset" is therefore
+  the list of keys, their types and the input values that the questions use.
+
+  Important:
+  * Every graded question starts on an EMPTY database (FLUSHDB). None of the keys
+    below exists before its question begins - the question's own first part creates
+    it. Values listed here are the INPUT values written in the question text; the
+    replies Redis gives (the answers) are deliberately NOT listed here.
+  * Key, field and member names are case-sensitive and must be typed exactly.
+  * A key that appears in two questions (e.g. quota:u1 in Q1 and Q4) is created
+    afresh in each question, because each question begins with FLUSHDB.
+
+-------------------------------------------------------------------------------------
+1. STRINGS  (one value per key)
+-------------------------------------------------------------------------------------
+quota:u1
+    value      : 20   (Q1 and Q4 both store "20")
+    later      : Q4 - user sends 3 messages; the stored quota is reduced by 3
+    used in    : Q1, Q4
+
+quota:u2
+    value      : 50
+    used in    : Q1
+
+otp:u1
+    value      : 483920
+    TTL        : 120 seconds (must expire automatically)
+    used in    : Q4
+
+status:u1
+    value      : Online
+    later      : Q4 - the text " (busy)" (leading space) is added to the end
+    used in    : Q4
+
+quota:u99
+    value      : NONE - this key is never created; Q4 reads it on purpose
+    used in    : Q4
+
+-------------------------------------------------------------------------------------
+2. LISTS  (ordered sequence; insertion order kept; duplicates allowed)
+-------------------------------------------------------------------------------------
+conv:101
+    initial messages (oldest first):
+        1. Hello
+        2. Hi! How can I help?
+    system message introduced later (must go to the very top / front):
+        SYSTEM: be concise
+    used in    : Q2
+
+tickets
+    normal tickets, arriving in this order, joining at the back : T1, T2, T3
+    urgent ticket, must go to the front                         : URGENT-1
+    later       : the front ticket is taken; the back ticket is cancelled
+    later       : T4, T5 arrive (in that order) and join at the back
+    later       : only the first 2 tickets are kept
+    used in    : Q7
+
+-------------------------------------------------------------------------------------
+3. HASHES  (named fields grouped under one key)
+-------------------------------------------------------------------------------------
+user:1
+    name    = Meera
+    plan    = free
+    credits = 10
+    later   : credits increased by 50
+    used in : Q3
+
+user:2
+    name    = Ravi
+    plan    = pro
+    credits = 100
+    later   : credits decreased by 30; new counter field "messages" started at 1;
+              field "plan" deleted
+    used in : Q8
+
+-------------------------------------------------------------------------------------
+4. SETS  (unique members; no order)
+-------------------------------------------------------------------------------------
+beta:gpt-next
+    Q5 members first enrolled : u1, u2, u3
+    Q5 later applicants       : u2 (already a member) and u4 (new)
+    Q5 later                  : u4 leaves
+    used in : Q5 (Q10 also uses this key - see section 6)
+
+-------------------------------------------------------------------------------------
+5. SORTED SETS  (unique members, each with a numeric score)
+-------------------------------------------------------------------------------------
+leaderboard:tokens
+    Q6 initial scores : ava = 500, ben = 800, cara = 300
+    Q6 later          : cara uses 700 more tokens (score +700)
+
+    Q9 initial scores : ava = 500, ben = 800, cara = 300, dev = 600
+    Q9 later          : ava earns 400 more tokens (score +400); ben is removed
+
+    used in : Q6, Q9 (Q10 also uses this key - see section 6)
+    note    : in ZADD the score is written BEFORE the member name.
+
+-------------------------------------------------------------------------------------
+6. Q10 KEYS  (data type deliberately NOT stated - choosing it is the Q10 task)
+-------------------------------------------------------------------------------------
+otp:u5
+    value      : 7781 - one single value
+    expiry     : must disappear automatically after 60 seconds
+conv:5
+    value      : the chat message  Hi  - message order must be preserved
+user:5
+    attributes : name = Neha, plan = free - grouped under one key
+beta:gpt-next
+    member     : u5 - can never appear twice; added, then added again on purpose
+leaderboard:tokens
+    member     : u5 with 250 tokens - kept ordered by numeric score
+    used in : Q10 (each Q10 key is created inside Q10, after FLUSHDB)
+
+-------------------------------------------------------------------------------------
+7. KEY INDEX  (key -> type -> questions)
+-------------------------------------------------------------------------------------
+    quota:u1             String       Q1, Q4
+    quota:u2             String       Q1
+    otp:u1               String       Q4   (TTL 120 s)
+    status:u1            String       Q4
+    quota:u99            (missing)    Q4
+    otp:u5               (Q10 task)   Q10  (expires after 60 s)
+    conv:101             List         Q2
+    tickets              List         Q7
+    conv:5               (Q10 task)   Q10
+    user:1               Hash         Q3
+    user:2               Hash         Q8
+    user:5               (Q10 task)   Q10
+    beta:gpt-next        Set          Q5, Q10
+    leaderboard:tokens   Sorted Set   Q6, Q9, Q10
+
+-------------------------------------------------------------------------------------
+8. RELATED FILES IN THIS FOLDER
+-------------------------------------------------------------------------------------
+    PromptPal_Redis_Seed.redis        practice-only keys (prefix practice:), never graded
+    PromptPal_Q1_to_Q10_Setup.redis   per-question start state = FLUSHDB + DBSIZE only
+    PromptPal_Redis_Dataset_ReadMe.pdf / .docx   explanation of all of the above
+=====================================================================================

@@ -1,0 +1,41 @@
+# =====================================================================================
+# PromptPal_Redis_Seed.redis  -  PRACTICE / DEMO BASELINE  (NOT for graded execution)
+# Redis Lab | PromptPal case study | DBMS
+# -------------------------------------------------------------------------------------
+# Purpose : gives you one example key of each of the five Redis data types so you can
+#           practise reading them before the lab.
+# Safety  : every key here starts with  practice:  so it can NEVER collide with a key
+#           used by a graded question (quota:u1, conv:101, user:1, beta:gpt-next,
+#           leaderboard:tokens, tickets, user:2, otp:u5 ...). Values are deliberately
+#           different from the graded values, so this file reveals no graded answer.
+#           Graded questions always begin with FLUSHDB, which removes these keys too.
+# Loading : redis-cli has NO comment syntax. Strip the '#' lines while loading:
+#   Windows PowerShell : Get-Content .\PromptPal_Redis_Seed.redis | Where-Object { $_ -notmatch '^\s*(#|$)' } | redis-cli
+#   Ubuntu / WSL / macOS: grep -v -E '^\s*(#|$)' PromptPal_Redis_Seed.redis | redis-cli
+#   (If you pipe the file unfiltered, each '#' line only prints a harmless
+#    "ERR unknown command '#'" and changes nothing.)
+# Reset   : FLUSHDB   (run inside redis-cli)
+# =====================================================================================
+
+# --- start from a clean database so the replies below are predictable --------------
+FLUSHDB
+
+# --- STRING : one value per key ------------------------------------------------------
+SET practice:quota:u7 "35"
+SET practice:status:u7 "Away"
+SET practice:otp:u7 "112233" EX 600
+
+# --- LIST : ordered sequence, duplicates allowed (oldest message first) --------------
+RPUSH practice:conv:900 "Good morning" "Morning! What can I do for you?" "Summarise my notes"
+
+# --- HASH : named fields grouped under one key ---------------------------------------
+HSET practice:user:7 name "Kiran" plan "student" credits "25"
+
+# --- SET : unique members, no order --------------------------------------------------
+SADD practice:beta:demo u7 u8 u9
+
+# --- SORTED SET : unique members ordered by a numeric score --------------------------
+ZADD practice:leaderboard:demo 120 kiran 340 lata 90 manu
+
+# --- quick look at what was loaded ---------------------------------------------------
+DBSIZE

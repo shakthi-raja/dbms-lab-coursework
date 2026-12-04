@@ -1,0 +1,59 @@
+# =====================================================================================
+# PromptPal_Q1_to_Q10_Setup.redis  -  QUESTION-SPECIFIC STARTING STATE for Q1 ... Q10
+# Redis Lab | PromptPal case study | DBMS
+# -------------------------------------------------------------------------------------
+# Every graded question starts from an EMPTY database, and in every question the very
+# first numbered part creates the data itself. Therefore the correct setup for each
+# question is ONLY:
+#       FLUSHDB      -> empties the current database
+#       DBSIZE       -> must report 0 keys   (proof that nothing is preloaded)
+# Nothing else is preloaded ON PURPOSE. When data is added, Redis reports how many items
+# were NEW, so any key, field or member that already existed would change the replies the
+# questions ask you to read and explain.
+# Use: before question Qx, run the two commands of section "# Qx" inside redis-cli,
+#      then do the numbered parts of Qx in order. Do NOT run the next section until you
+#      have finished Qx. (redis-cli has no comment syntax - type only the command lines.)
+# Loading the whole file at once is harmless but pointless: it ends with an empty DB.
+#   Windows PowerShell : Get-Content .\PromptPal_Q1_to_Q10_Setup.redis | Where-Object { $_ -notmatch '^\s*(#|$)' } | redis-cli
+#   Ubuntu / WSL / macOS: grep -v -E '^\s*(#|$)' PromptPal_Q1_to_Q10_Setup.redis | redis-cli
+# =====================================================================================
+
+# Q1  Daily quota
+FLUSHDB
+DBSIZE
+
+# Q2  Start a chat
+FLUSHDB
+DBSIZE
+
+# Q3  User profile
+FLUSHDB
+DBSIZE
+
+# Q4  OTP and quota
+FLUSHDB
+DBSIZE
+
+# Q5  Beta program
+FLUSHDB
+DBSIZE
+
+# Q6  Leaderboard
+FLUSHDB
+DBSIZE
+
+# Q7  Support ticket queue
+FLUSHDB
+DBSIZE
+
+# Q8  Updating a profile
+FLUSHDB
+DBSIZE
+
+# Q9  Leaderboard race
+FLUSHDB
+DBSIZE
+
+# Q10 Pick the right type
+FLUSHDB
+DBSIZE

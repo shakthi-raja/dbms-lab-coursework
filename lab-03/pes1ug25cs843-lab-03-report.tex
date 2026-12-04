@@ -1,0 +1,295 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{pdfpages}
+
+\lstdefinestyle{sql}{
+language=SQL,
+basicstyle=\ttfamily\small,
+keywordstyle=\color{blue},
+stringstyle=\color{orange!75!black},
+commentstyle=\color{gray},
+numbers=left,
+numberstyle=\tiny\color{gray},
+frame=single,
+rulecolor=\color{black!25},
+breaklines=true,
+showstringspaces=false
+}
+\lstdefinestyle{shell}{
+basicstyle=\ttfamily\small,
+frame=single,
+rulecolor=\color{black!25},
+breaklines=true
+}
+
+% Shows the image if present, otherwise a labelled placeholder box.
+\newcommand{\sshot}[2]{%
+\begin{figure}[H]
+\centering
+\IfFileExists{#1}%
+{\includegraphics[width=0.95\textwidth]{#1}}%
+{\fbox{\parbox[c][4cm][c]{0.85\textwidth}{\centering\ttfamily\small #1\\[2pt](screenshot missing)}}}%
+\caption{#2}
+\end{figure}}
+
+\begin{document}
+
+% ---------------- header ----------------
+\begin{center}
+{\Large \textbf{PES University}}\\[4pt]
+{\large Department of Computer Science and Engineering}\\[12pt]
+{\large \textbf{Database Management System (UE24CS351A)}}\\[8pt]
+{\LARGE \textbf{Lab 3: ER to Relational Schema Mapping and DDL Query Execution}}\\[14pt]
+\begin{tabular}{ll}
+\textbf{Name:}    & Shakthi Raja G P \\
+\textbf{SRN:}     & PES1UG25CS843 \\
+\textbf{Section:} & L \\
+\end{tabular}
+\end{center}
+\vspace{0.5em}
+\hrule
+\vspace{1.2em}
+
+% ---------------- setup ----------------
+\section*{Lab Setup}
+
+I used the MariaDB/MySQL command-line client to implement the Smart Hostel
+Management System. Before executing the DDL statements, I changed the prompt so
+that every screenshot contains my SRN, the current database and the connected
+user. The database used throughout the lab is \texttt{SMART\_HOSTEL}.
+
+\begin{lstlisting}[style=shell]
+mysql -u root -p
+prompt (PES1UG25CS843@\U) [\d]>\_
+CREATE DATABASE SMART_HOSTEL;
+USE SMART_HOSTEL;
+SELECT DATABASE();
+\end{lstlisting}
+
+\sshot{screenshots/01-prompt-setup.png}{Customized MariaDB prompt containing the SRN PES1UG25CS843.}
+\sshot{screenshots/02-create-select-database.png}{Creation and selection of the SMART HOSTEL database.}
+
+% ---------------- task 1 ----------------
+\section*{Task 1: ER Diagram to Relational Schema Mapping}
+
+\clearpage
+\includepdf[pages={1,2,3},pagecommand={}]{Lab_03_Task1_Relational_Schema_Scan.pdf}
+
+% ---------------- task 2.1 ----------------
+\section*{Task 2.1: Creating the Database Tables and Constraints}
+
+\textbf{Aim:} create all relations with named primary-key, unique, check and
+foreign-key constraints, and apply suitable referential actions.
+
+\subsection*{1. Entity and attribute relations}
+
+The entity relations were created first. All primary keys and other local
+constraints are named using the required \texttt{pk\_}, \texttt{uq\_} and
+\texttt{chk\_} prefixes.
+
+\sshot{screenshots/03-create-hostel.png}{Creation of HOSTEL with primary key, unique hostel name and capacity check.}
+\sshot{screenshots/04-create-staff.png}{Creation of STAFF with salary check and columns for hostel and recursive supervision.}
+\sshot{screenshots/05-create-room.png}{Creation of weak relation ROOM with composite primary key.}
+\sshot{screenshots/06-create-room-bed.png}{Creation of ROOM BED for the multivalued composite Bed attribute.}
+\sshot{screenshots/07-create-student.png}{Creation of STUDENT with decomposed name, unique email and gender check.}
+\sshot{screenshots/08-create-student-phone.png}{Creation of STUDENT PHONE for the multivalued phone-number attribute.}
+\sshot{screenshots/09-create-payment.png}{Creation of PAYMENT with amount and payment-type checks.}
+\sshot{screenshots/10-create-receipt.png}{Creation of RECEIPT with a unique Payment ID for the 1:1 relationship.}
+\sshot{screenshots/11-create-facility.png}{Creation of FACILITY; its hostel foreign key is intentionally added in Task 2.3.}
+
+\subsection*{2. Relationship relations}
+
+\texttt{ALLOCATION} stores the attributes of the M:N allocation history. Its
+primary key contains the room key, student key and allocation date. The
+\texttt{STUDENT\_FACILITY} relation represents the M:N \texttt{USES}
+relationship.
+
+\sshot{screenshots/12-create-allocation.png}{Creation of ALLOCATION with allocation, check-in and check-out dates.}
+\sshot{screenshots/13-create-student-facility.png}{Creation of STUDENT FACILITY for the USES relationship.}
+
+\subsection*{3. Foreign keys and referential actions}
+
+The foreign keys were added using \texttt{ALTER TABLE}. Dependent records use
+\texttt{ON DELETE CASCADE}; the recursive supervisor reference uses
+\texttt{ON DELETE SET NULL} because a staff member may remain without a
+supervisor. \texttt{ON UPDATE CASCADE} propagates changed parent keys.
+
+\sshot{screenshots/14-add-fk-staff-hostel.png}{Foreign key from STAFF to HOSTEL with cascading referential actions.}
+\sshot{screenshots/15-add-fk-staff-supervisor.png}{Recursive STAFF supervisor foreign key using ON DELETE SET NULL.}
+\sshot{screenshots/16-add-fk-room-hostel.png}{Foreign key from ROOM to its owner HOSTEL.}
+\sshot{screenshots/17-add-fk-room-bed.png}{Composite foreign key from ROOM BED to ROOM.}
+\sshot{screenshots/18-add-fk-student-phone.png}{Foreign key from STUDENT PHONE to STUDENT.}
+\sshot{screenshots/19-add-fk-payment-student.png}{Foreign key from PAYMENT to STUDENT.}
+\sshot{screenshots/20-add-fk-receipt-payment.png}{Foreign key from RECEIPT to PAYMENT.}
+\sshot{screenshots/21-add-fk-allocation-room.png}{Composite foreign key from ALLOCATION to ROOM.}
+\sshot{screenshots/22-add-fk-allocation-student.png}{Foreign key from ALLOCATION to STUDENT.}
+\sshot{screenshots/23-add-fk-uses-student.png}{Foreign key from STUDENT FACILITY to STUDENT.}
+\sshot{screenshots/24-add-fk-uses-facility.png}{Foreign key from STUDENT FACILITY to FACILITY.}
+
+\subsection*{4. Initial schema verification}
+
+I used \texttt{SHOW TABLES} to confirm that all eleven relations existed. I
+then used \texttt{DESC} for every table and \texttt{SHOW CREATE TABLE} for the
+important composite and recursive constraints.
+
+\sshot{screenshots/25-show-initial-tables.png}{Initial list of all eleven tables.}
+\sshot{screenshots/26-desc-hostel-staff.png}{Initial structures of HOSTEL and STAFF.}
+\sshot{screenshots/27-desc-room-room-bed.png}{Initial structures of ROOM and ROOM BED.}
+\sshot{screenshots/28-desc-student-student-phone.png}{Initial structures of STUDENT and STUDENT PHONE.}
+\sshot{screenshots/29-desc-payment-receipt.png}{Initial structures of PAYMENT and RECEIPT.}
+\sshot{screenshots/30-desc-facility-allocation.png}{Initial structures of FACILITY and ALLOCATION.}
+\sshot{screenshots/31-desc-student-facility.png}{Initial structure of STUDENT FACILITY.}
+\sshot{screenshots/32-show-create-staff.png}{SHOW CREATE TABLE output for STAFF, including the recursive foreign key.}
+\sshot{screenshots/33-show-create-allocation.png}{SHOW CREATE TABLE output for ALLOCATION and its composite constraints.}
+
+% ---------------- task 2.2 ----------------
+\section*{Task 2.2: Add a New First Column to FACILITY}
+
+\textbf{Aim:} add a new attribute as the first column with a default value.
+
+\begin{lstlisting}[style=sql]
+ALTER TABLE FACILITY
+    ADD COLUMN Facility_Status VARCHAR(20)
+        NOT NULL DEFAULT 'Available' FIRST,
+    ADD CONSTRAINT chk_facility_status
+        CHECK (Facility_Status IN
+              ('Available', 'Unavailable', 'Maintenance'));
+DESC FACILITY;
+\end{lstlisting}
+
+The \texttt{FIRST} keyword places \texttt{Facility\_Status} before
+\texttt{Facility\_ID}. The description confirms the default value
+\texttt{Available}.
+
+\sshot{screenshots/34-add-facility-status.png}{FACILITY altered to add Facility Status as the first column with a default value.}
+
+% ---------------- task 2.3 ----------------
+\section*{Task 2.3: Add a Missed Foreign-Key Constraint}
+
+The \texttt{FACILITY.Hostel\_ID} foreign key was deliberately left out of the
+original \texttt{CREATE TABLE} command so that it could be added using
+\texttt{ALTER TABLE}.
+
+\begin{lstlisting}[style=sql]
+ALTER TABLE FACILITY
+    ADD CONSTRAINT fk_facility_hostel
+    FOREIGN KEY (Hostel_ID)
+    REFERENCES HOSTEL (Hostel_ID)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE;
+SHOW CREATE TABLE FACILITY;
+\end{lstlisting}
+
+\sshot{screenshots/35-add-facility-hostel-fk.png}{The missed FACILITY to HOSTEL foreign key added and verified.}
+
+% ---------------- task 2.4 ----------------
+\section*{Task 2.4: Rename Designation to Position}
+
+\begin{lstlisting}[style=sql]
+ALTER TABLE STAFF
+    RENAME COLUMN Designation TO Position;
+DESC STAFF;
+\end{lstlisting}
+
+\sshot{screenshots/36-rename-designation-position.png}{The STAFF attribute Designation renamed to Position.}
+
+% ---------------- task 2.5 ----------------
+\section*{Task 2.5: Modify Gender from CHAR to ENUM}
+
+\begin{lstlisting}[style=sql]
+ALTER TABLE STUDENT
+    MODIFY COLUMN Gender ENUM('M', 'F', 'O') NOT NULL;
+DESC STUDENT;
+\end{lstlisting}
+
+The description now displays \texttt{enum('M','F','O')} instead of
+\texttt{char(1)}.
+
+\sshot{screenshots/37-modify-gender-enum.png}{Gender modified from CHAR to ENUM and verified using DESC.}
+
+% ---------------- task 2.6 ----------------
+\section*{Task 2.6: Drop Position from STAFF}
+
+\begin{lstlisting}[style=sql]
+ALTER TABLE STAFF DROP COLUMN Position;
+DESC STAFF;
+\end{lstlisting}
+
+\sshot{screenshots/38-drop-staff-position.png}{Position removed from STAFF and the resulting structure displayed.}
+
+% ---------------- task 2.7 ----------------
+\section*{Task 2.7: Change the Size of Email Address}
+
+\begin{lstlisting}[style=sql]
+ALTER TABLE STUDENT
+    MODIFY COLUMN Email_Address VARCHAR(150) NOT NULL;
+DESC STUDENT;
+\end{lstlisting}
+
+The size of \texttt{Email\_Address} changes from \texttt{VARCHAR(100)} to
+\texttt{VARCHAR(150)} while the unique constraint remains in place.
+
+\sshot{screenshots/39-resize-student-email.png}{Email Address expanded to VARCHAR(150).}
+
+% ---------------- task 2.8 ----------------
+\section*{Task 2.8: Rename STUDENT to STUDENTS}
+
+\begin{lstlisting}[style=sql]
+RENAME TABLE STUDENT TO STUDENTS;
+SHOW TABLES;
+DESC STUDENTS;
+\end{lstlisting}
+
+MariaDB automatically updates the foreign-key metadata that refers to the
+renamed parent table.
+
+\sshot{screenshots/40-rename-student-students.png}{STUDENT renamed to STUDENTS and the table list displayed.}
+\sshot{screenshots/41-desc-students.png}{Structure of the renamed STUDENTS table.}
+
+% ---------------- task 2.9 ----------------
+\section*{Task 2.9: Drop a Table after Dropping its Constraints}
+
+I selected \texttt{STUDENT\_FACILITY}. Before dropping the table, I displayed
+its definition and removed both foreign keys and the primary key.
+
+\begin{lstlisting}[style=sql]
+SHOW CREATE TABLE STUDENT_FACILITY;
+ALTER TABLE STUDENT_FACILITY
+    DROP FOREIGN KEY fk_uses_student,
+    DROP FOREIGN KEY fk_uses_facility,
+    DROP PRIMARY KEY;
+DROP TABLE STUDENT_FACILITY;
+SHOW TABLES;
+\end{lstlisting}
+
+\sshot{screenshots/42-show-create-student-facility.png}{Constraints on STUDENT FACILITY before removal.}
+\sshot{screenshots/43-drop-student-facility.png}{Constraints removed before dropping STUDENT FACILITY.}
+
+% ---------------- final verification ----------------
+\section*{Final Schema Verification}
+
+The final database contains ten tables because \texttt{STUDENT\_FACILITY} was
+removed in Task 2.9. I again used \texttt{SHOW TABLES} and \texttt{DESC} to
+verify every remaining relation.
+
+\sshot{screenshots/44-final-show-tables.png}{Final list of ten tables after the required DROP operation.}
+\sshot{screenshots/45-final-desc-hostel-staff.png}{Final structures of HOSTEL and STAFF.}
+\sshot{screenshots/46-final-desc-room-room-bed.png}{Final structures of ROOM and ROOM BED.}
+\sshot{screenshots/47-final-desc-students-phone.png}{Final structures of STUDENTS and STUDENT PHONE.}
+\sshot{screenshots/48-final-desc-payment-receipt.png}{Final structures of PAYMENT and RECEIPT.}
+\sshot{screenshots/49-final-desc-facility-allocation.png}{Final structures of FACILITY and ALLOCATION.}
+
+\section*{Result}
+
+The Smart Hostel Management System was successfully mapped to a relational
+schema and implemented using MariaDB/MySQL DDL commands. All required primary
+keys, unique constraints, check constraints and foreign keys were named. The
+required referential actions and every specified \texttt{ALTER TABLE}, rename
+and drop operation were executed and verified successfully.
+
+\end{document}
